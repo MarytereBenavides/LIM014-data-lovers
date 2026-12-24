@@ -43,7 +43,7 @@ Some decisions worth a look:
 
 - **Cartoon rendering.** Meshes use three flat light steps, plus an ink outline made by drawing the same mesh inside out ([`toon.js`](src/scene/toon.js)). Everything in the scene is modelled in code; there are no 3D files to download.
 - **A portal that stays cheap.** Its noise is computed in a small off-screen texture and only cut into flat colours at full size, so edges stay sharp ([`fields.js`](src/scene/fields.js)). On my laptop, with integrated graphics, that and calmer lettering took the home screen from about 20 to 60 frames per second.
-- **It adapts.** Resolution drops if the device cannot keep up. Without WebGL, or if it is still too slow, a flat CSS portal takes over and everything else keeps working.
+- **It adapts.** Resolution drops if the device cannot keep up, and if that is not enough the scene stays as a still picture. Without WebGL, a flat CSS portal takes over and everything else keeps working.
 - **Accessibility.** The app works with a keyboard, status is always written as well as coloured, and visitors who ask their system for reduced motion get a still scene until they choose otherwise.
 
 ## Run it
