@@ -288,8 +288,10 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
   .topbar { padding-block: .75rem; }
-  .topbar nav { order: 3; margin: 0; width: 100%; gap: 0 1.1rem; font-size: .95rem; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
-  .chaos { margin-left: auto; min-width: 0; }
+  .topbar { flex-wrap: wrap; gap: .5rem; }
+  .topbar nav { order: 3; margin: 0; width: 100%; gap: 0 1rem; font-size: .92rem; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; justify-content: space-between; background: color-mix(in srgb, var(--ink) 72%, #0000); border-radius: .9rem; padding: 0 .9rem; }
+  .wordmark { font-size: .82rem; }
+  .chaos { margin-left: auto; min-width: 0; font-size: .68rem; padding: .55rem .8rem; }
   .filter-toggle { display: block; border: 2px solid var(--ink); border-radius: .7rem; background: var(--ink); color: var(--paper); font-weight: 700; height: 3rem; padding: 0 1.1rem; flex: 1; }
   .console .search { flex-basis: 100%; }
   .console-row .field { flex: 1; }
@@ -321,6 +323,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   .planets { grid-template-columns: 1.6fr 1fr; row-gap: 1.4rem; }
   .panel { padding: 1.25rem 1.1rem; }
   .glass { height: 11rem; }
+  .episodes { overflow-x: auto; }
+  .column { flex: 0 0 1.35rem; }
 }
 @media (forced-colors: active) {
   .bar, .liquid, .planet-box i { forced-color-adjust: none; }
