@@ -6,7 +6,7 @@ An unofficial 3D field guide to 500 Rick and Morty characters. Step through the 
 
 ![The portal opens and the character gallery appears behind it](docs/preview.gif)
 
-It started in 2021 as *Data Lovers*, a pair project at the Laboratoria bootcamp (cohort LIM014). In 2026 I went back to it, fixed what had broken and rebuilt the interface around a real-time 3D scene.
+It started in 2021 as *Data Lovers*, a pair project at the Laboratoria bootcamp (cohort LIM014). In 2026 I went back to it, working with Claude Code, fixed what had broken and rebuilt the interface around a real-time 3D scene.
 
 ## What you can do
 
