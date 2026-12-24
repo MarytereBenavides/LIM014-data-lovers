@@ -75,7 +75,7 @@ export const createScene = (canvas, {
   const stars = createStars(small ? 180 : 340);
   scene.add(nebula.mesh, stars.points, stars.trails);
 
-  const portal = createPortal(small ? 320 : 512);
+  const portal = createPortal(small ? 384 : 768);
   const cast = {
     portal: { group: new Group(), update: () => {} },
     watcher: createWatcher(),
