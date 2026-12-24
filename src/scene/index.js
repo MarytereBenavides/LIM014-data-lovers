@@ -70,11 +70,12 @@ export const createScene = (canvas, {
   sun.position.set(-4, 6, 8);
   scene.add(sun);
 
+  const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const nebula = createNebula();
-  const stars = createStars(window.innerWidth < 700 ? 180 : 340);
+  const stars = createStars(small ? 180 : 340);
   scene.add(nebula.mesh, stars.points, stars.trails);
 
-  const portal = createPortal();
+  const portal = createPortal(small ? 320 : 512);
   const cast = {
     portal: { group: new Group(), update: () => {} },
     watcher: createWatcher(),
@@ -82,7 +83,7 @@ export const createScene = (canvas, {
     chomper: createChomper(),
     cube: createCubeWorld(),
   };
-  const junk = createJunk(window.innerWidth < 700 ? 6 : 9);
+  const junk = createJunk(small ? 6 : 9);
   cast.portal.group.add(portal.mesh);
   const names = Object.keys(cast);
   names.forEach((name, i) => {
@@ -108,6 +109,7 @@ export const createScene = (canvas, {
   let quality = 0;
   let isAnimated = animated;
   let frame = 0;
+  let drawn = 0;
   let last = 0;
   let settled = false;
 
@@ -172,7 +174,7 @@ export const createScene = (canvas, {
     });
     cast.donut.group.rotation.x = -0.65 + Math.sin(time * 0.4) * 0.2 * (1 + chaosLevel);
 
-    portal.uniforms.uChaos.value = chaosLevel + rush * 0.8;
+    portal.chaos.value = chaosLevel + rush * 0.8;
     portal.mesh.rotation.set(-eased.y * 0.35, eased.x * 0.5 - 0.12, 0);
     portal.mesh.scale.setScalar(1 + rush * 3.6);
     cast.portal.group.position.z = rush * 1.6;
@@ -189,6 +191,10 @@ export const createScene = (canvas, {
     camera.position.z = lerp(10, 7.2, clamp(rush, 0, 1));
     camera.lookAt(0, 0, -2);
     camera.rotation.z = rush * 0.25;
+
+    if (drawn % 6 === 0 || !dt) nebula.field.draw(renderer);
+    portal.field.draw(renderer);
+    drawn += 1;
     renderer.render(scene, camera);
   };
 
@@ -204,7 +210,7 @@ export const createScene = (canvas, {
     const average = (now - windowStart) / Math.max(frames, 1);
     windowStart = now;
     frames = 0;
-    strikes = average > 30 ? strikes + 1 : 0;
+    strikes = average > (view === 'home' ? 27 : 45) ? strikes + 1 : 0;
     if (strikes < 2) return;
     strikes = 0;
     quality += 1;
@@ -214,6 +220,8 @@ export const createScene = (canvas, {
 
   const loop = (now) => {
     frame = requestAnimationFrame(loop);
+    // Behind the cards nobody needs 60 frames per second: save the battery.
+    if (view !== 'home' && !warp && now - last < 30) return;
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     clock.value += dt * (0.7 + chaosLevel * 0.9);

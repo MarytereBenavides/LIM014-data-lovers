@@ -2,13 +2,20 @@ import {
   BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments, Mesh, PlaneGeometry,
   Points, ShaderMaterial,
 } from '../vendor/three.js';
-import { NOISE } from './portal.js';
+import { createField } from './fields.js';
 import { clock } from './toon.js';
 
-// Paper-cut nebula: two flat colours and one soft edge, drawn behind everything.
+// Paper-cut nebula: two flat colours cut out of one soft noise map, drawn behind everything.
 export const createNebula = () => {
+  const aspect = { value: 1 };
+  const field = createField(320, 200, /* glsl */`
+    uniform float uAspect;
+    void main() {
+      vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+      gl_FragColor = vec4(fbm(p * 2.2 + vec2(uTime * 0.02, 0.0) + fbm(p * 3.0 - uTime * 0.03)), 0.0, 0.0, 1.0);
+    }`, { uAspect: aspect });
   const uniforms = {
-    uTime: clock, uSky: { value: new Color() }, uHaze: { value: new Color() }, uAspect: { value: 1 },
+    uField: { value: field.texture }, uSky: { value: new Color() }, uHaze: { value: new Color() }, uAspect: aspect,
   };
   const mesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
     uniforms,
@@ -17,23 +24,23 @@ export const createNebula = () => {
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
     fragmentShader: /* glsl */`
       varying vec2 vUv;
-      uniform float uTime, uAspect;
+      uniform float uAspect;
+      uniform sampler2D uField;
       uniform vec3 uSky, uHaze;
-      ${NOISE}
       void main() {
         vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-        float n = fbm(p * 2.2 + vec2(uTime * 0.02, 0.0) + fbm(p * 3.0 - uTime * 0.03));
+        float n = texture2D(uField, vUv).r;
         vec3 color = uSky * 0.55;
-        color = mix(color, uSky, smoothstep(0.50, 0.51, n));
-        color = mix(color, mix(uSky, uHaze, 0.55), smoothstep(0.62, 0.63, n));
-        color = mix(color, uHaze, smoothstep(0.74, 0.75, n));
+        color = mix(color, uSky, smoothstep(0.50, 0.508, n));
+        color = mix(color, mix(uSky, uHaze, 0.55), smoothstep(0.62, 0.628, n));
+        color = mix(color, uHaze, smoothstep(0.74, 0.748, n));
         gl_FragColor = vec4(color * (1.0 - 0.45 * dot(p, p)), 1.0);
         #include <colorspace_fragment>
       }`,
   }));
   mesh.frustumCulled = false;
   mesh.renderOrder = -10;
-  return { mesh, uniforms };
+  return { mesh, uniforms, field };
 };
 
 const DEPTH = 60;

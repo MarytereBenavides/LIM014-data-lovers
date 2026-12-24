@@ -85,11 +85,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .home-copy p { font-size: 1.15rem; max-width: 34ch; text-shadow: 0 0 12px var(--ink), 0 1px 2px var(--ink); margin: 1.1rem 0 1.5rem; }
 .melt {
   margin: 0; font: 400 clamp(2.5rem, 7.4vw, 6.4rem)/.98 "Climate Crisis", Rubik, sans-serif; text-transform: uppercase; color: var(--paper);
-  font-variation-settings: "YEAR" 1990; animation: melt 11s ease-in-out infinite alternate;
+  font-variation-settings: "YEAR" 1990; animation: melt 11s steps(44) infinite alternate;
   paint-order: stroke fill; -webkit-text-stroke: .11em var(--ink); filter: drop-shadow(.045em .06em 0 var(--ink));
 }
 .melt span { display: block; width: max-content; }
-.melt span + span { color: var(--bright); animation: melt 9s -4s ease-in-out infinite alternate; }
+.melt span + span { color: var(--bright); animation: melt 9s -4s steps(36) infinite alternate; }
 .home-actions { display: flex; flex-wrap: wrap; gap: .9rem; }
 .big-button, .ghost-button { border: var(--edge); border-radius: 1.1rem; font-weight: 800; padding: .85rem 1.5rem; box-shadow: var(--drop); transition: translate .12s, box-shadow .12s, background .3s; }
 .big-button { background: var(--bright); color: var(--ink); font-size: 1.15rem; }
@@ -149,7 +149,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .blob {
   display: block; width: min(100%, 10.5rem); aspect-ratio: 1; padding: .6rem; background: var(--state); border: var(--edge);
   border-radius: 47% 53% 58% 42% / 52% 44% 56% 48%; overflow: hidden; transform: translateZ(40px);
-  animation: blob 7s var(--lag, 0s) ease-in-out infinite alternate;
+  animation: blob 7s var(--lag, 0s) steps(14) infinite alternate;
 }
 .blob img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; border: 2.5px solid var(--ink); background: var(--night); transition: scale .3s cubic-bezier(.3, 1.8, .5, 1); }
 .card:hover .blob, .card:focus-visible .blob { animation-duration: 1.6s; }
@@ -261,7 +261,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 .go-top { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 6; background: var(--bright); color: var(--ink); border: var(--edge); border-radius: 1rem; font-weight: 800; padding: .6rem 1rem; box-shadow: 3px 4px 0 var(--ink); }
 
-/* ---------- Motion ---------- */
+/* ---------- Motion ----------
+   The lettering and the portraits move in steps, like limited animation. It looks drawn, and it repaints far less. */
 @keyframes melt { from { font-variation-settings: "YEAR" 1980; } to { font-variation-settings: "YEAR" 2032; } }
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes blob {
