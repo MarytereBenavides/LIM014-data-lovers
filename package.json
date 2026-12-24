@@ -1,26 +1,25 @@
 {
   "name": "data-lovers",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "description": "Wrong Dimension: an unofficial 3D guide to 500 Rick and Morty characters",
   "main": "src/index.html",
+  "type": "module",
   "license": "MIT",
   "scripts": {
-    "htmlhint": "htmlhint src/*.html test/*.html",
-    "eslint": "eslint --ext .js src/ test/",
-    "pretest": "npm run eslint && npm run htmlhint",
-    "test": "jest --verbose --coverage",
-    "open-coverage-report": "opener ./coverage/lcov-report/index.html",
-    "start": "serve src/",
+    "start": "serve src",
+    "lint": "oxlint src test --ignore-pattern src/vendor --ignore-pattern src/data",
+    "test": "vitest run --coverage",
+    "vendor": "esbuild scripts/three.entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=src/vendor/three.js",
     "deploy": "gh-pages -d src"
   },
-  "dependencies": {
-    "@babel/core": "^7.6.2",
-    "@babel/plugin-transform-modules-commonjs": "^7.6.0",
-    "babel-jest": "^26.6.1",
-    "eslint": "^7.12.1",
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
     "gh-pages": "^3.1.0",
-    "htmlhint": "^0.14.1",
-    "jest": "^26.6.1",
-    "opener": "^1.5.1",
-    "serve": "^11.0.0"
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
+    "serve": "^11.0.0",
+    "three": "^0.188.0",
+    "vitest": "^5.1.2"
   }
 }
