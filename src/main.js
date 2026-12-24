@@ -39,7 +39,7 @@ const setPageColors = () => {
   const palette = PALETTES[dimension % PALETTES.length];
   const root = document.documentElement.style;
   root.setProperty('--mid', palette.mid);
-  root.setProperty('--bright', palette.bright);
+  root.setProperty('--bright', palette.accent);
   root.setProperty('--sky', palette.sky);
   root.setProperty('--haze', palette.haze);
 };

@@ -53,7 +53,7 @@ export const createFilters = (characters, { onChange, onReset }) => {
       form.elements.order.value = order;
       Object.keys(CHIPS).forEach((key) => {
         const counts = facetCounts(characters, filters, key);
-        form.elements[key].value = filters[key];
+        form.querySelectorAll(`[name="${key}"]`).forEach((radio) => { radio.checked = radio.value === filters[key]; });
         $(`[data-chips="${key}"]`, form).querySelectorAll('[data-count]').forEach((node) => {
           node.textContent = counts[node.dataset.count] || 0;
         });

@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group,
+  CapsuleGeometry, CatmullRomCurve3, CircleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group,
   InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshToonMaterial, Object3D, SphereGeometry,
   TorusGeometry, TubeGeometry, Vector3,
 } from '../vendor/three.js';
@@ -129,18 +129,23 @@ export const createDonut = () => {
   return { group, update };
 };
 
-// A cube that lost an argument with gravity, wearing a ring.
-export const createCubeWorld = () => {
-  const group = new Group();
-  const geometry = new SphereGeometry(1, 48, 36);
+// A box with round corners: a sphere pushed outwards, so the outline has no gaps.
+const softBox = (width, height, depth, detail) => {
+  const geometry = new SphereGeometry(1, detail, Math.round(detail * 0.75));
   const p = geometry.attributes.position;
   for (let i = 0; i < p.count; i += 1) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
     const norm = (Math.abs(x) ** 7 + Math.abs(y) ** 7 + Math.abs(z) ** 7) ** (1 / 7);
-    p.setXYZ(i, x / norm * 0.8, y / norm * 0.8, z / norm * 0.8);
+    p.setXYZ(i, (x / norm) * width, (y / norm) * height, (z / norm) * depth);
   }
   geometry.computeVertexNormals();
-  const cube = toon(geometry, '#ffb21f', { outline: 0.055, wobble: 0.022, seed: 3 });
+  return geometry;
+};
+
+// A cube that lost an argument with gravity, wearing a ring.
+export const createCubeWorld = () => {
+  const group = new Group();
+  const cube = toon(softBox(0.8, 0.8, 0.8, 48), '#ffb21f', { outline: 0.055, wobble: 0.022, seed: 3 });
   const patch = (x, y, z, sx, sy, sz) => {
     const mesh = toon(new SphereGeometry(1, 18, 12), '#ff6a1f', { outline: 0 });
     mesh.position.set(x, y, z);
@@ -206,7 +211,7 @@ const trafficCone = () => {
   const band = toon(new CylinderGeometry(0.135, 0.2, 0.17, 18), '#fffbe8', { outline: 0 });
   band.position.y = 0;
   band.scale.set(1.03, 1, 1.03);
-  const base = toon(new BoxGeometry(0.72, 0.09, 0.72), '#ff6a1f', { outline: 0.03 });
+  const base = toon(softBox(0.38, 0.06, 0.38, 24), '#ff6a1f', { outline: 0.03 });
   base.position.y = -0.38;
   group.add(cone, band, base);
   return group;

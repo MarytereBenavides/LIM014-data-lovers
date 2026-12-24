@@ -38,7 +38,7 @@ const fragmentShader = /* glsl */`
     // Lumpy rim that never repeats, with a few drips flung outwards.
     float rim = 0.83 + 0.035 * sin(a * 3.0 + t * 1.1) + 0.02 * sin(a * 7.0 - t * 1.7)
       + 0.09 * (noise(dir * 1.7 + t * 0.35) - 0.5);
-    rim += 0.13 * smoothstep(0.72, 0.95, noise(dir * 5.0 - t * 0.25)) * (0.6 + 0.4 * sin(t * 2.0 + a * 4.0));
+    rim += 0.11 * smoothstep(0.55, 1.0, noise(dir * 3.0 - t * 0.25));
     float d = r - rim;
     float px = fwidth(d) * 1.2;
     float alpha = 1.0 - smoothstep(0.045 - px, 0.045 + px, d);
@@ -50,7 +50,7 @@ const fragmentShader = /* glsl */`
     vec2 q = m * vPos * (2.1 + 0.7 * uChaos);
     float warp = fbm(q * 1.4 - t * 0.22);
     float n = fbm(q + warp * (1.5 + uChaos) + vec2(0.0, t * 0.12));
-    n += 0.34 * smoothstep(0.35, 0.9, r / rim) - 0.42 * smoothstep(0.42, 0.0, r);
+    n += 0.22 * smoothstep(0.35, 0.95, r / rim) - 0.42 * smoothstep(0.42, 0.0, r);
 
     // Flat tones, like cel paint.
     float w = fwidth(n) * 1.1;
