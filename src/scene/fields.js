@@ -8,7 +8,11 @@ import { clock } from './toon.js';
 // The visible shaders only cut that soft map into flat colours, which keeps the edges sharp at any size.
 
 export const NOISE = /* glsl */`
-  float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  // Integer hash: some drivers round the usual fract() hash differently per cell, which tears the shape.
+  float hash(vec2 p) {
+    uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
+    return float((q.x ^ q.y) * 1597334673u) / 4294967295.0;
+  }
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
