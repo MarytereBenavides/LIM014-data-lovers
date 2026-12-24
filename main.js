@@ -207,12 +207,9 @@ const startScene = async () => {
       animated: animated(),
       chaos: CHAOS[chaos].amount,
       keepQuality: new URLSearchParams(window.location.search).has('hd'),
-      onTooSlow: () => {
-        if (!scene) return;
-        scene.stop();
-        scene = null;
-        document.body.classList.remove('has-3d');
-      },
+      // Too slow even at the lowest resolution: keep the picture, stop the motion.
+      onTooSlow: () => { chaos = 0; applyChaos(); },
+      onContext: (available) => document.body.classList.toggle('has-3d', available),
     });
     document.body.classList.add('has-3d');
     scene.setPalette(dimension);

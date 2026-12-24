@@ -3,6 +3,7 @@ import {
   Vector2, WebGLRenderer,
 } from '../vendor/three.js';
 import { PALETTES } from './palettes.js';
+import { createPace } from './pace.js';
 import { clock } from './toon.js';
 import { createPortal } from './portal.js';
 import { createNebula, createStars } from './sky.js';
@@ -58,7 +59,7 @@ const QUALITY = [1.5, 1, 0.7];
 const WARP_SECONDS = 1.15;
 
 export const createScene = (canvas, {
-  animated = true, chaos = 0.35, keepQuality = false, onPoke = () => {}, onTooSlow = () => {},
+  animated = true, chaos = 0.35, keepQuality = false, onPoke = () => {}, onTooSlow = () => {}, onContext = () => {},
 } = {}) => {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const scene = new Scene();
@@ -198,36 +199,26 @@ export const createScene = (canvas, {
     renderer.render(scene, camera);
   };
 
-  // Rolling average of the frame time; two bad windows in a row lower the resolution.
-  let windowStart = 0;
-  let frames = 0;
-  let strikes = 0;
-  const watchSpeed = (now) => {
-    if (keepQuality) return;
-    frames += 1;
-    if (!windowStart) { windowStart = now; frames = 0; return; }
-    if (now - windowStart < 1200) return;
-    const average = (now - windowStart) / Math.max(frames, 1);
-    windowStart = now;
-    frames = 0;
-    strikes = average > (view === 'home' ? 27 : 45) ? strikes + 1 : 0;
-    if (strikes < 2) return;
-    strikes = 0;
-    quality += 1;
-    if (quality < QUALITY.length) resize();
-    else if (average > 60) onTooSlow();
+  // A slow device gets a lower resolution first. If that is not enough, the scene stops moving.
+  const pace = createPace();
+  const watchSpeed = (ms) => {
+    if (keepQuality || warp) return;
+    const slow = pace.push(ms, view === 'home' ? 27 : 50);
+    if (!slow) return;
+    if (quality < QUALITY.length - 1) { quality += 1; resize(); } else if (slow > 60) onTooSlow();
   };
 
   const loop = (now) => {
     frame = requestAnimationFrame(loop);
     // Behind the cards nobody needs 60 frames per second: save the battery.
     if (view !== 'home' && !warp && now - last < 30) return;
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const elapsed = now - last;
+    const dt = Math.min(elapsed / 1000, 0.05);
     last = now;
     clock.value += dt * (0.7 + chaosLevel * 0.9);
     render(dt);
     if (!settled) { settled = true; canvas.dataset.ready = 'true'; }
-    watchSpeed(now);
+    watchSpeed(elapsed);
   };
 
   const still = () => {
@@ -240,7 +231,7 @@ export const createScene = (canvas, {
     cancelAnimationFrame(frame);
     if (!isAnimated) { still(); return; }
     last = performance.now();
-    windowStart = 0;
+    pace.reset();
     frame = requestAnimationFrame(loop);
   };
 
@@ -273,7 +264,8 @@ export const createScene = (canvas, {
   window.addEventListener('pointermove', (event) => {
     pointer.set((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2);
   }, { passive: true });
-  canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frame); onTooSlow(); });
+  canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frame); onContext(false); });
+  canvas.addEventListener('webglcontextrestored', () => { onContext(true); start(); });
 
   applyPalette(true);
   names.forEach((name) => place(name, null));
